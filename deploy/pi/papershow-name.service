@@ -11,8 +11,6 @@ Environment=NAME=@NAME@
 ExecStart=@REPO@/deploy/pi/name.sh @NAME@
 Restart=always
 RestartSec=30
-# Look up the address again every hour, in case the router handed out a new one.
-RuntimeMaxSec=1h
 
 [Install]
 WantedBy=multi-user.target
