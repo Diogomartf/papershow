@@ -41,7 +41,7 @@ express in SVG. On the server, `@resvg/resvg-js` rasterizes in milliseconds with
 
 ## Stack
 
-- **Monorepo** (pnpm workspaces), TypeScript everywhere except the Pi client
+- **Monorepo** (bun workspaces), TypeScript everywhere except the Pi client
   - `packages/scene` (`@papershow/scene`): Scene types, `sceneToSvg()`, binding substitution, dithering. Shared by web and server.
   - `apps/web`: Vite + React. ImageGen editor now, SlideGen admin later.
   - `apps/server`: Hono on Node or Bun, SQLite (scenes, slides, schedule, plugin cache), resvg.

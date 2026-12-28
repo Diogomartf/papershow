@@ -1,7 +1,7 @@
 // How the Pi is doing, for the Pi page: what it reads now, the health check's samples for a day, and the
 // services' own log lines for that day, a page at a time. Everything comes from the Pi itself (/proc, /sys,
 // vcgencmd) and its journal, which papershow-health.timer writes to every 15 minutes (deploy/pi/health.sh).
-// Off a Pi (pnpm dev on a Mac) there's no journal, so the page gets stand-in readings, marked as a sample.
+// Off a Pi (bun dev on a Mac) there's no journal, so the page gets stand-in readings, marked as a sample.
 import { execFile } from "node:child_process";
 import { existsSync } from "node:fs";
 import { readFile, statfs } from "node:fs/promises";

@@ -2,8 +2,13 @@
   "name": "papershow",
   "private": true,
   "scripts": {
-    "dev": "pnpm -r --parallel dev",
-    "build": "pnpm --filter web build",
-    "start": "pnpm --filter server start"
-  }
+    "dev": "bun run --filter '*' dev",
+    "build": "bun run --filter web build",
+    "start": "bun run --filter server start"
+  },
+  "packageManager": "bun@1.4.4",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ]
 }

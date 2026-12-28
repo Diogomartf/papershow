@@ -25,8 +25,8 @@ It installs everything, offers to set up Tailscale, and starts the panel. To upd
 |---|---|---|
 | Raspberry Pi | Any device on your home Wi-Fi | `http://paper.local` (also `http://<hostname>.local:5194`) |
 | Raspberry Pi | Anywhere, through [Tailscale](#4-reach-it-from-anywhere) | `https://<hostname>.<your-tailnet>.ts.net` |
-| Your Mac (`pnpm dev`) | The Mac | http://localhost:5193 |
-| Your Mac (`pnpm dev`) | A phone on the same Wi-Fi | `http://<your-mac's-ip>:5193` |
+| Your Mac (`bun dev`) | The Mac | http://localhost:5193 |
+| Your Mac (`bun dev`) | A phone on the same Wi-Fi | `http://<your-mac's-ip>:5193` |
 
 On a phone, use the Tailscale address even at home: it's HTTPS, which Draw needs on phones, and it's the same address everywhere. Add it to the home screen and it opens like an app. The device needs the Tailscale app, signed in to the same account. Some Android phones can't resolve `.local` names, `paper.local` included; use the Pi's IP (`hostname -I` on the Pi) or the Tailscale address.
 
@@ -40,15 +40,15 @@ On a phone, use the Tailscale address even at home: it's HTTPS, which Draw needs
 | Waveshare 7.5″ e-Paper V2 HAT (800×480, black and white) | The panel | You, on the GPIO header |
 | `git` | Getting the code | apt, by the install, if it's missing |
 | Node 24 | The server (needs `node:sqlite`, 22.13 or later) | NodeSource apt repo, only if the Pi's Node is older |
-| pnpm 7 | Installing and building | `npx pnpm@7`, nothing installed globally |
+| bun | Installing and building | through `npx`, nothing installed globally |
 | `python3-pil`, `python3-spidev`, `python3-gpiozero`, `python3-lgpio` | The panel client and its SPI and GPIO on a Pi 5 | apt |
 | SPI | Talking to the panel | `raspi-config` |
 | Waveshare's `epd7in5_V2` driver | Drawing on the panel | In the repo (`apps/panel/waveshare_epd`) |
 | Tailscale (optional) | Opening Papershow from anywhere, over HTTPS | Its install script, if you say yes |
 
-**On your Mac**, for development: Node 22.5 or later and pnpm 7.
+**On your Mac**, for development: Node 22.5 or later and [bun](https://bun.sh).
 
-**Libraries**, installed by pnpm from `pnpm-lock.yaml`:
+**Libraries**, installed by bun from `bun.lock`:
 
 | Package | Used for |
 |---|---|
@@ -66,12 +66,12 @@ The panel client uses only Python's standard library and Pillow.
 
 ## Develop on your Mac
 
-Needs Node 22.5 or later (the server uses the built-in `node:sqlite`) and pnpm 7, the version that wrote `pnpm-lock.yaml` (newer ones can't read it; `npx pnpm@7` works too).
+Needs Node 22.5 or later (the server uses the built-in `node:sqlite`) and [bun](https://bun.sh), which installs packages and runs the scripts. The server itself runs on Node.
 
 ```sh
-pnpm install
+bun install
 cp .env.example .env     # optional: API keys for the AI apps, Stocks and stock logos
-pnpm dev                 # web on :5193, server on :5194
+bun dev                  # web on :5193, server on :5194
 ```
 
 Open http://localhost:5193. The dev server listens on your network too, so phones (and the panel) on the same Wi-Fi can reach it.
@@ -79,8 +79,8 @@ Open http://localhost:5193. The dev server listens on your network too, so phone
 Production is one Node process that serves both the API and the built web app:
 
 ```sh
-pnpm build               # builds apps/web into apps/web/dist
-pnpm start               # NODE_ENV=production; serves the web app and the API on :5194
+bun run build            # builds apps/web into apps/web/dist
+bun start                # NODE_ENV=production; serves the web app and the API on :5194
 ```
 
 ## On a Raspberry Pi
@@ -176,7 +176,7 @@ It's safe to run again, and it leaves the rest of your Pi alone:
 - **Address**: your Pi keeps its hostname, and gets a second name, `paper.local`, published over mDNS by avahi (installed from apt). If another device already answers to `paper.local`, the install keeps `<hostname>.local` and says so; pick another name with `PAPERSHOW_NAME=paper2 deploy/pi/install.sh`. The server also listens on port 80, so the address needs no port, but only if nothing else uses 80; otherwise it's `http://paper.local:5194`. The script ends by waiting for the server to answer, then prints "Papershow installed! Ready to use." (or "updated!") with the version, the addresses and whether it updates itself.
 - **Code**: the one line puts the checkout in `~/papershow` (`PAPERSHOW_DIR` to change it), at the latest [release](https://github.com/Diogomartf/papershow/releases). To follow a branch instead, every commit as it lands, run `paper:channel main` (or the line with `PAPERSHOW_BRANCH=main` before `bash`); `paper:channel releases`, or the line without it, goes back to releases. Or clone it yourself anywhere and run `deploy/pi/install.sh`: a checkout on a branch follows that branch.
 - **Node**: it installs Node 24 only if the Pi's Node is older than 22.13, and that upgrade is system-wide. A newer Node is left alone.
-- **pnpm**: it runs pnpm 7 through `npx`, so a pnpm the Pi already has stays as it is.
+- **bun**: it runs the version pinned in `package.json` through `npx`, so a bun the Pi already has stays as it is.
 - **SPI** gets turned on. Python libraries come from apt and don't replace anything.
 - **A sudo rule** in `/etc/sudoers.d/papershow` (`deploy/pi/sudoers`) lets the server, which runs as you, run two commands as root: `systemctl restart papershow-panel` and `systemctl reboot`, for the Pi page's Restart buttons. Nothing else.
 - **Wi-Fi power saving** goes off, as NetworkManager's default (`/etc/NetworkManager/conf.d/papershow-wifi.conf`): with it on, the Pi drops off the network after a while until it's restarted. A Wi-Fi network you set power saving on yourself keeps that setting.
@@ -250,7 +250,7 @@ Environment=PANEL_PARTIAL=0
 
 - It long-polls `/live.bin`, so it redraws as soon as the show changes and never in between. When the same app changes a little (a clock ticking), it uses a quick partial refresh. A new picture (something else on air, or a quarter or more of the frame changing, like a Photos app's next photo) flashes black, then gets a full refresh, so no trace of the old one stays. Every `PANEL_PARTIAL`-th tick gets a full refresh too, to clear ghosting. Between frames the panel sleeps.
 - Once a day, as night begins, it deep-cleans the panel against ghosting: white, black, white, then the picture again. While asleep or away it skips the daily clean: the panel was cleaned as it went to sleep.
-- On every start, and whenever it wakes from Off or the night, it shows the logo and then the frame. That's `apps/panel/splash.png`, drawn by `apps/server/src/splash.tsx` (run `npx tsx src/splash.tsx` in `apps/server` after changing the logo).
+- On every start, and whenever it wakes from Off or the night, it shows the logo and then the frame. That's `apps/panel/splash.png`, drawn by `apps/server/src/splash.tsx` (run `bunx tsx src/splash.tsx` in `apps/server` after changing the logo).
 - If the server can't be reached, it keeps the current picture and retries every 30 s.
 - `apps/panel/waveshare_epd` is a copy of Waveshare's driver (MIT) that's known to work on this panel. Upstream has since changed the panel voltages, so update it only after testing.
 
@@ -275,7 +275,7 @@ Environment=PANEL_PARTIAL=0
 | `apps/web` | Vite + React front end: Dashboard, Show, Playlists, Apps, Photos, Draw. |
 | `apps/server` | Hono on Node: API, SQLite store, scheduler, app renderer, `/live`. |
 | `apps/server/src/apps` | One file per app (clock, AI, news, crypto, stocks…). See [AGENTS.md](AGENTS.md) for how to write one. |
-| `apps/panel` | The Pi client: follows `/live.bin` and draws it on the Waveshare panel. Python, not part of the pnpm workspace. |
+| `apps/panel` | The Pi client: follows `/live.bin` and draws it on the Waveshare panel. Python, not part of the bun workspace. |
 | `packages/scene` | Shared by web and server: the drawing's `Scene` type, `dither`, `enhance` and `pack1bpp`. |
 | `deploy/pi` | Install and uninstall scripts and systemd units for running everything on a Raspberry Pi 5. |
 | `.env.example` | API keys; copy to `.env` at the repo root. |
@@ -424,7 +424,7 @@ Everything people did, newest first, with a filter per person. The Dashboard's *
 
 ### The Pi (`/pi`)
 
-How the Pi is doing, from the face menu: the temperature now and its average for the day, Wi-Fi, free memory and disk, how long it's been up, whether the panel client runs, and the version. A card that needs a look turns amber, one where something's wrong red (throttled or 75 °C and up, weak Wi-Fi, little memory or disk, the panel stopped, a failed update), and a line above them says "All good" or names them. Admins can restart the panel client or the whole Pi from there; each asks first, and the page waits for the Pi to come back. The chart shows a day, or **7 days**, **30 days** or **1 year** with each day's (a year: each week's) low-to-high and its average; click a bar to open it. Below, the day's temperature from the health check (every 15 minutes), against the 80 °C where the Pi slows itself down, and the server's, panel's and nightly update's log lines, newest first, with a filter per service and **Problems only**. Pick any earlier day the journal still has. Search the logs, on that day or over a range of days (**7 days**, **Everything**, or any two dates); what you searched for is marked in each line. If the Pi keeps its journal in memory only (no `/var/log/journal`), the page says so: a restart then forgets the days before. Not for guests. Off a Pi, as in `pnpm dev`, it shows sample readings.
+How the Pi is doing, from the face menu: the temperature now and its average for the day, Wi-Fi, free memory and disk, how long it's been up, whether the panel client runs, and the version. A card that needs a look turns amber, one where something's wrong red (throttled or 75 °C and up, weak Wi-Fi, little memory or disk, the panel stopped, a failed update), and a line above them says "All good" or names them. Admins can restart the panel client or the whole Pi from there; each asks first, and the page waits for the Pi to come back. The chart shows a day, or **7 days**, **30 days** or **1 year** with each day's (a year: each week's) low-to-high and its average; click a bar to open it. Below, the day's temperature from the health check (every 15 minutes), against the 80 °C where the Pi slows itself down, and the server's, panel's and nightly update's log lines, newest first, with a filter per service and **Problems only**. Pick any earlier day the journal still has. Search the logs, on that day or over a range of days (**7 days**, **Everything**, or any two dates); what you searched for is marked in each line. If the Pi keeps its journal in memory only (no `/var/log/journal`), the page says so: a restart then forgets the days before. Not for guests. Off a Pi, as in `bun dev`, it shows sample readings.
 
 ### Image page (`/i/:id`)
 

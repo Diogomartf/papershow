@@ -1,6 +1,6 @@
 // The panel's start-up screen: the glyph and the wordmark. The client shows it before it reaches the
 // server, so it's rendered here once and kept next to the client. Run after changing the logo:
-//   npx tsx src/splash.tsx
+//   bunx tsx src/splash.tsx
 import { readFileSync, writeFileSync } from "node:fs";
 import { sheet } from "./apps/types.ts";
 import { renderFrame } from "./render.ts";

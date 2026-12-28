@@ -5,9 +5,9 @@ Read [README.md](README.md) first for how the pieces fit. This file covers the d
 ## Commands
 
 ```sh
-pnpm dev                                   # web :5193 + server :5194, both reload on save
-cd apps/server && pnpm typecheck           # server types
-cd apps/web && npx tsc -b && pnpm lint     # web types + oxlint
+bun dev                                    # web :5193 + server :5194, both reload on save
+cd apps/server && bun run typecheck        # server types
+cd apps/web && bunx tsc -b && bun run lint # web types + oxlint
 PANEL_OUT=/tmp/panel.png python3 apps/panel/panel.py   # the panel client, drawing to a PNG
 ```
 
@@ -42,10 +42,10 @@ There are no unit tests yet. Check your work by rendering frames and looking at 
 - **Keep the client small.** Python standard library plus Pillow, which comes from apt on the Pi. No pip installs: Waveshare's pip package pulls in `RPi.GPIO`, which doesn't work on a Pi 5.
 - **Don't update `apps/panel/waveshare_epd`.** It's the copy known to work on this panel. Upstream changed the panel voltages since. Replace it only after trying the new one on the real panel.
 - **Refreshes cost flashes.** Full refreshes for a new source, partials for the same source, a deep clean once a day as night begins. Don't add redraws the server didn't ask for.
-- **Check client changes** with `PANEL_OUT`, against `pnpm dev` and with the server stopped. You can't run the real panel off the Pi, so say in the PR what still needs a test on it.
-- **The splash** (`apps/panel/splash.png`) is rendered by `apps/server/src/splash.tsx`. Run `npx tsx src/splash.tsx` in `apps/server` after changing the logo, and commit the PNG.
+- **Check client changes** with `PANEL_OUT`, against `bun dev` and with the server stopped. You can't run the real panel off the Pi, so say in the PR what still needs a test on it.
+- **The splash** (`apps/panel/splash.png`) is rendered by `apps/server/src/splash.tsx`. Run `bunx tsx src/splash.tsx` in `apps/server` after changing the logo, and commit the PNG.
 - **`install.sh` is also the one-line install.** Piped into `bash` (README step 2), it clones or updates `~/papershow` and runs the checkout's copy with `exec`. Until that `exec`, bash is still reading the script from stdin, so every command there takes `</dev/null`. Prompts (Tailscale) read from `/dev/tty`, and are skipped when there's none. Keep the one line in the README, the PR and the script's header comment the same.
-- **pnpm is pinned to 7**, the version that wrote `pnpm-lock.yaml`; newer ones refuse it. The install runs it through `npx pnpm@7`. Upgrading pnpm means regenerating the lockfile and changing both.
+- **bun installs and runs scripts; Node runs the server.** `tsx` starts it on the Pi and in `bun dev`, so server code sticks to Node's APIs (`node:sqlite`, not `bun:sqlite`). bun's version is pinned once, in `packageManager` in `package.json`; `install.sh` reads it from there and runs it through `npx`. After changing a dependency, run `bun install` and commit `bun.lock`: the Pi installs with `--frozen-lockfile`, which refuses one that's out of date.
 - **`install.sh` runs on Pis that are also used for other things.** Keep it safe to rerun, and don't take over what's already there: ports, Tailscale serve, cron, the system Node. Check and warn, or stop with a clear message. The units in `deploy/pi/*.service` are templates: `@USER@`, `@REPO@` and `@PORT@` are filled in on install, and personal settings go in `systemctl edit` drop-ins, which survive reinstalls.
 - **`uninstall.sh` undoes what `install.sh` adds**, and nothing more. When the install gains a step (a unit, a file, a Tailscale route), add its undo. Data is deleted only with `--purge`, and shared things (Node, apt packages, SPI, Tailscale itself) stay.
 - **Pis follow releases, not `main`.** The one-line install leaves the checkout on the latest `vX.Y.Z` tag (detached), and `paper:update` moves it to the next one; a checkout on a branch follows the branch instead (`paper:channel main`, or `PAPERSHOW_BRANCH=main` on install). Merging to `main` reaches no one's wall until you release. To release, from an up-to-date `main`, sign the tag here and push it, then make the release from it: `git tag -s v0.3.0 -m v0.3.0 && git push origin v0.3.0 && gh release create v0.3.0 --verify-tag --notes …`. Don't let `gh release create --target` make the tag: GitHub would create it unsigned. Signing uses the "Papershow releases" SSH key (`~/.ssh/papershow_signing`), set in this checkout's git config; `git verify-tag v0.3.0` checks it. Pis install only releases signed with a key in `deploy/pi/allowed_signers`, as pinned in `/etc/papershow` on their first install; to add or replace a key, change that file in a release signed with a key they already trust. Tags are never moved or deleted once out, and `-rc1` and other pre-release tags are skipped by Pis.
@@ -179,7 +179,7 @@ In the Apps page's **Original** view, `ditheredImage` returns the picture in ful
 Render frames and look at them. Do this for the default settings, the longest realistic text, and with no key:
 
 ```ts
-// apps/server/src/_try.ts: run with `npx tsx src/_try.ts`, then delete it
+// apps/server/src/_try.ts: run with `bunx tsx src/_try.ts`, then delete it
 import { writeFileSync } from "node:fs";
 process.loadEnvFile("../../.env");                     // only if the app needs keys
 const { previewFrame } = await import("./apps/index.ts");
@@ -188,7 +188,7 @@ writeFileSync("/tmp/weather-original.png", (await previewFrame("weather", {}, { 
 process.exit(0);
 ```
 
-Or, with `pnpm dev` running, open the app on the Apps page and switch between E-ink and Original. Then run the typecheck for both packages.
+Or, with `bun dev` running, open the app on the Apps page and switch between E-ink and Original. Then run the typecheck for both packages.
 
 Before you're done:
 - [ ] Renders with default settings, long text, and no key (stand-in plus `mock: true`).

@@ -2,7 +2,7 @@
 # Takes Papershow off the Pi: stops and removes its services (server, panel, the paper.local name,
 # the nightly update and the health check), the paper: commands, the release keys and its Wi-Fi setting, blanks the
 # panel, and removes its Tailscale address. Your drawings and shows stay in /var/lib/papershow
-# unless you pass --purge. Node, pnpm's cache, the Python libraries, avahi, SPI and Tailscale itself
+# unless you pass --purge. Node, bun's cache, the Python libraries, avahi, SPI and Tailscale itself
 # stay too: other things on the Pi may use them. Run deploy/pi/install.sh to put it all back.
 #
 #   deploy/pi/uninstall.sh            # keep the data

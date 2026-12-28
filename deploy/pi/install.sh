@@ -68,13 +68,15 @@ if ! node -e 'require("node:sqlite")' 2>/dev/null; then
   curl -fsSL https://deb.nodesource.com/setup_24.x | sudo -E bash -
   sudo apt-get install -y nodejs
 fi
-# The pnpm that wrote pnpm-lock.yaml (v7; newer ones can't read it frozen), through npx so a
-# pnpm the Pi already has stays as it is.
-pnpm() { npx --yes pnpm@7 "$@"; }
-
 cd "$repo"
-pnpm install --frozen-lockfile
-pnpm build
+# bun installs and builds; the server runs on Node. It's the version pinned in package.json, through npx so
+# a bun the Pi already has stays as it is.
+bun=$(node -p 'require("./package.json").packageManager')
+bun() { npx --yes "$bun" "$@"; }
+bun install --frozen-lockfile
+bun run build
+# What pnpm left, on a Pi set up before the move to bun. After the install, so a failed one leaves it alone.
+rm -rf node_modules/.pnpm node_modules/.modules.yaml
 
 # The panel: SPI on, and Python libraries from apt (Pi 5 GPIO goes through gpiozero and lgpio).
 # Waveshare's driver is in apps/panel/waveshare_epd.
