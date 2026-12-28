@@ -54,11 +54,11 @@ export function Gallery({ open, refreshKey, currentId, onClose, onOpen, showFor,
 
   return (
     <>
-      <div className="scrim" data-on={open} data-cuelume-close onClick={onClose} />
+      <div className="scrim" data-on={open} data-sound="close" onClick={onClose} />
       <aside className="sheet" data-on={open} aria-hidden={!open}>
         <div className="sheet-head">
           <h2>Gallery</h2>
-          <button className="ghost" data-cuelume-close onClick={onClose}>Close</button>
+          <button className="ghost" data-sound="close" onClick={onClose}>Close</button>
         </div>
         {items?.length === 0 ? (
           <p className="empty">Nothing saved yet. Press ⌘S to save what's on the panel.</p>

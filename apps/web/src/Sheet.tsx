@@ -20,11 +20,11 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
     return () => window.removeEventListener("keydown", key);
   }, [onClose]);
   return (
-    <div className="pg-scrim" data-cuelume-close onClick={onClose}>
+    <div className="pg-scrim" data-sound="close" onClick={onClose}>
       <div className="pg-sheet" role="dialog" aria-label={title} onClick={(e) => e.stopPropagation()}>
         <div className="pg-sheet-head">
           <h2>{title}</h2>
-          <button className="pg-close" data-cuelume-close onClick={onClose} aria-label="Close">✕</button>
+          <button className="pg-close" data-sound="close" onClick={onClose} aria-label="Close">✕</button>
         </div>
         {children}
       </div>

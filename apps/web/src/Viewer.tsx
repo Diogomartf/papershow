@@ -6,7 +6,7 @@ import { cue } from "./sound";
 import type { Scene } from "@papershow/scene";
 
 /** Back where you came from in Papershow; opened on its own (a new tab, a shared link), home. */
-const goBack = () => (cue(["navigate", { direction: "back" }]), history.state?.from ? history.back() : navigate("/"));
+const goBack = () => (cue("back"), history.state?.from ? history.back() : navigate("/"));
 
 /** /i/:id — the saved image on its own, ready to look at, drag out, or download. */
 export function Viewer({ id }: { id: string }) {

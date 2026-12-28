@@ -59,7 +59,7 @@ On a phone, use the Tailscale address even at home: it's HTTPS, which Draw needs
 | Inter, Source Serif 4, UnifrakturMaguntia (`@expo-google-fonts`) | Fonts on the panel |
 | React 19, Vite | The web app |
 | [drawesome](https://www.npmjs.com/package/drawesome) | Draw's pens, eraser and undo |
-| [cuelume](https://cuelume.dev) | The web app's interaction sounds, synthesized with Web Audio (no audio files) |
+| [ruido](https://ruido.ana.sh) | Plays the web app's sounds, synthesized with Web Audio (no audio files). The sounds are our own, in `apps/web/src/paper.ts` |
 | oxlint, TypeScript | Checking the code |
 
 The panel client uses only Python's standard library and Pillow.
@@ -445,7 +445,7 @@ The web app looks like the device it drives: the panel sits in a wooden frame on
 | `LiveLink` | Every page | A live thumbnail of the panel with "Open /live" under it. All live views in a tab share one long-poll. |
 | `FloatingMenu`, `MenuItem` | Playlist clips, Dashboard sequence | Small action menus on the theme's surface, with icons and a separate, red **Remove**. |
 | `LightSwitch` | Every page | Light and dark follow the sun; a flip holds until the next sunrise or sunset. |
-| Sound (`sound.ts`) | Every page | Every press, switch, tab, menu, link and keystroke makes a small sound, and so do outcomes: saved, on the panel, didn't work, someone at the door. **Sound** in your face's menu turns it off or down on this device. |
+| Sound (`sound.ts`, `paper.ts`) | Every page | It sounds like what it's made of: paper, pencils and a wooden frame. Every press, switch, tab, menu, link and keystroke makes a small sound, each option in a row has its own note, and so do outcomes: saved, on the panel (it refreshes, then a chord), didn't work, someone at the door (they knock). **Sound** in your face's menu turns it off or down on this device. |
 | E-ink / Original | Apps preview, Draw (Ink / E-ink) | See exactly what the panel will show, or the full-colour version. |
 
 ## The panel's contract

@@ -565,7 +565,7 @@ function Restarts({ onPi }: { onPi: () => void }) {
       </div>
       <div className="pi-restart-actions">
         {(["panel", "pi"] as const).map((what) => (
-          <button key={what} className="pi-restart-button" data-cuelume-open onClick={() => setSure(what)}>
+          <button key={what} className="pi-restart-button" data-sound="open" onClick={() => setSure(what)}>
             <RestartIcon what={what} />
             {RESTARTS[what].label}
           </button>

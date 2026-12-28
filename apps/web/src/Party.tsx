@@ -495,7 +495,7 @@ export function Party() {
                 <div className="party-status">
                   <span className="party-on">{look.on}</span>
                   {household && (
-                    <button className="party-gear" data-cuelume-open onClick={() => setSettings(true)} aria-label="Party settings" title="Party settings">
+                    <button className="party-gear" data-sound="open" onClick={() => setSettings(true)} aria-label="Party settings" title="Party settings">
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                         <circle cx="12" cy="12" r="3" />
                         <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
@@ -546,7 +546,7 @@ export function Party() {
                 <span aria-hidden>📷</span> {uploads.busy ? "Add more" : "Add photos"}
               </button>
               {household && (
-                <button className="party-sticker" data-c="lilac" data-cuelume-open onClick={() => setPicking(true)}>
+                <button className="party-sticker" data-c="lilac" data-sound="open" onClick={() => setPicking(true)}>
                   <span aria-hidden>🏠</span> From the house
                 </button>
               )}
@@ -652,7 +652,7 @@ export function Party() {
               <>
                 <h1>No party right now</h1>
                 <p className="pg-quiet">Start one and the panel is the party's until it ends: everyone draws and adds photos, and each joins the queue.</p>
-                <button className="pg-big pg-go" data-cuelume-open onClick={() => setStarting(true)}>
+                <button className="pg-big pg-go" data-sound="open" onClick={() => setStarting(true)}>
                   Start a party
                 </button>
               </>

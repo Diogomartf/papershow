@@ -87,7 +87,7 @@ export function Manage() {
         <section className="people-section">
           <div className="section-head">
             <h2>Manage people</h2>
-            <a className="ghost" href="/people" data-quiet onClick={(e) => (e.preventDefault(), cue(["navigate", { direction: "back" }]), navigate("/people"))}>
+            <a className="ghost" href="/people" data-quiet onClick={(e) => (e.preventDefault(), cue("back"), navigate("/people"))}>
               Back to the house
             </a>
           </div>

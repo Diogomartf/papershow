@@ -25,11 +25,11 @@ export function PhotoPicker({
 
   return (
     <>
-      <div className="scrim" data-on={open} data-cuelume-close onClick={onClose} />
+      <div className="scrim" data-on={open} data-sound="close" onClick={onClose} />
       <aside className="sheet" data-on={open} aria-hidden={!open}>
         <div className="sheet-head">
           <h2>Draw on a photo</h2>
-          <button className="ghost" data-cuelume-close onClick={onClose}>Close</button>
+          <button className="ghost" data-sound="close" onClick={onClose}>Close</button>
         </div>
         <div className="picker-device">
           <button className="ghost" onClick={onDevice}>From this device…</button>

@@ -161,7 +161,7 @@ export function People() {
                 <a className="ghost" href="/people/manage" onClick={(e) => (e.preventDefault(), navigate("/people/manage"))}>
                   Manage people{out.length ? ` · ${out.length} removed` : ""}
                 </a>
-                <button className="primary" data-cuelume-open onClick={() => act(async () => setInvite(await house.createInvite("member")))}>
+                <button className="primary" data-sound="open" onClick={() => act(async () => setInvite(await house.createInvite("member")))}>
                   Invite someone 🎟️
                 </button>
               </div>
@@ -338,7 +338,7 @@ function InviteSheet({
   }, [onClose]);
   return (
     <>
-      <div className="scrim" data-on data-cuelume-close onClick={onClose} />
+      <div className="scrim" data-on data-sound="close" onClick={onClose} />
       <div className="invite-sheet" role="dialog" aria-label="Invite someone">
         <h2>Come in! 🎟️</h2>
         <div className="segmented invite-role" role="radiogroup" aria-label="Joins as">
@@ -384,7 +384,7 @@ function InviteSheet({
               Show on the panel
             </button>
           )}
-          <button className="primary" data-cuelume-close onClick={onClose}>
+          <button className="primary" data-sound="close" onClick={onClose}>
             Done
           </button>
         </div>

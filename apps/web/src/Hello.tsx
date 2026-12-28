@@ -38,7 +38,7 @@ export function Hello({ hello, joinCode, onIn, startAs }: Props) {
 
   // Let in: the confetti moment. Knocked: a quiet ready. Turned away: a muted no.
   useEffect(() => {
-    if (stage.at === "welcome") cue(["success", { emphasis: "strong" }]);
+    if (stage.at === "welcome") cue("welcome");
     if (stage.at === "not-now") cue("error");
   }, [stage.at]);
 
@@ -89,7 +89,7 @@ export function Hello({ hello, joinCode, onIn, startAs }: Props) {
             <ul className="door-faces">
               {h.people.map((p) => (
                 <li key={p.id}>
-                  <button className="profile" data-cuelume-select onClick={() => setStage({ at: "secret", who: p })}>
+                  <button className="profile" data-sound="select" onClick={() => setStage({ at: "secret", who: p })}>
                     <span className="profile-pic" style={tint(p.color)} aria-hidden>{p.face}</span>
                     <span className="profile-name">{p.name}</span>
                   </button>
@@ -198,7 +198,7 @@ function Door({ children, onBack }: { children: ReactNode; onBack?: () => void }
     <div className="door">
       <header className="door-bar">
         {onBack ? (
-          <button className="door-back" data-quiet onClick={() => (cue(["navigate", { direction: "back" }]), onBack())} aria-label="Back">
+          <button className="door-back" data-quiet onClick={() => (cue("back"), onBack())} aria-label="Back">
             ←
           </button>
         ) : (
@@ -284,12 +284,18 @@ export function Keypad({
 
   const tap = (k: string) => {
     if (disabled || picked.length >= 4) return;
+    // The note says how many digits are in, never which one was pressed.
+    cue(["key", { pitch: [0, 2, 4, 7][picked.length] }]);
     const next = [...picked, k];
     setPicked(next);
     // A beat to see the last dot fill before it's checked.
     if (next.length === 4) setTimeout(() => onDone(next), 180);
   };
-  const undo = () => setPicked((p) => p.slice(0, -1));
+  const undo = () => {
+    if (disabled || !picked.length) return;
+    cue("erase");
+    setPicked(picked.slice(0, -1));
+  };
 
   // On a computer, the number keys work too.
   const keyboard = useRef({ tap, undo });
@@ -300,10 +306,8 @@ export function Keypad({
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey || (e.target as HTMLElement).tagName === "INPUT") return;
       if (keys.includes(e.key)) {
-        cue(["type", { key: "printable" }]);
         keyboard.current.tap(e.key);
       } else if (e.key === "Backspace") {
-        cue(["type", { key: "delete" }]);
         keyboard.current.undo();
       }
     };
@@ -322,15 +326,15 @@ export function Keypad({
       </div>
       <div className="keypad" data-disabled={disabled}>
         {keys.slice(0, -1).map((k) => (
-          <button key={k} className="key" data-quiet onClick={() => (cue(["type", { key: "printable" }]), tap(k))} disabled={disabled}>
+          <button key={k} className="key" data-quiet onClick={() => tap(k)} disabled={disabled}>
             {k}
           </button>
         ))}
         <span aria-hidden />
-        <button className="key" data-quiet onClick={() => (cue(["type", { key: "printable" }]), tap(zero))} disabled={disabled}>
+        <button className="key" data-quiet onClick={() => tap(zero)} disabled={disabled}>
           {zero}
         </button>
-        <button className="key undo" data-quiet onClick={() => (cue(["type", { key: "delete" }]), undo())} disabled={!picked.length || disabled} aria-label="Undo">
+        <button className="key undo" data-quiet onClick={undo} disabled={!picked.length || disabled} aria-label="Undo">
           ⌫
         </button>
       </div>

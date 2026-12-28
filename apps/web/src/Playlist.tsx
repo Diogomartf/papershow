@@ -220,7 +220,7 @@ export function Playlist({ id }: { id: string | null }) {
     const onKey = (e: KeyboardEvent) => {
       if (!selected || (e.target as HTMLElement).closest("input, select, textarea")) return;
       if (e.key === "Backspace" || e.key === "Delete") {
-        cue(["close", { emphasis: "strong" }]);
+        cue("remove");
         remove(selected);
       }
       if (e.key === "Escape") {

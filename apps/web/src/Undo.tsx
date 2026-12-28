@@ -27,7 +27,7 @@ export function useUndoToast() {
           className="toast-undo"
           data-quiet
           onClick={() => {
-            cue(["navigate", { emphasis: "subtle", direction: "back" }]);
+            cue("back");
             toast.undo!();
             setToast(null);
           }}
