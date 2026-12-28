@@ -17,13 +17,12 @@ type Voice = { grain: Grain; bands: Band[]; level: number };
 
 // Keyed by the names drawesome gives its tools, which are what the toolbar's buttons are labelled with.
 export const PENS = {
-  // A dry scratch: the ticks carry it, a low band gives the wood and paper some body, a little fizz on top.
+  // A dry scratch: the ticks carry it, a low band gives the wood and paper some body.
   Pencil: {
     grain: "tooth",
     bands: [
       { type: "bandpass", hz: 2400, q: 0.8 },
       { type: "bandpass", hz: 900, q: 1.2, gain: 0.5 },
-      { type: "highpass", hz: 7000, q: 0.7, gain: 0.15 },
     ],
     level: 0.55,
   },
@@ -45,6 +44,11 @@ export const PENS = {
 } satisfies Record<string, Voice>;
 
 export type PenName = keyof typeof PENS;
+
+// Drawing goes on for minutes, so the pens sit under everything else: all of them turned down together, with the edge
+// taken off the top, where a scratch turns harsh.
+const LEVEL = 0.5;
+const SOFT_HZ = 3000;
 
 const SECONDS = 2;
 const buffers = new Map<string, AudioBuffer>();
@@ -99,9 +103,9 @@ export function movePen(speed: number, pan: number) {
   const { context, voice, level, side, rate, bands } = hand;
   const now = context.currentTime;
   level.cancelScheduledValues(now);
-  level.setTargetAtTime(speed * voice.level, now, 0.03);
+  level.setTargetAtTime(speed * voice.level * LEVEL, now, 0.06);
   // No more moves means the pen is resting on the paper, and a resting pen is silent.
-  level.setTargetAtTime(0, now + 0.07, 0.05);
+  level.setTargetAtTime(0, now + 0.07, 0.08);
   // Fast strokes are a little brighter too.
   voice.bands.forEach((band, i) => bands[i].setTargetAtTime(band.hz * (0.85 + 0.3 * speed), now, 0.05));
   // Moving faster over the paper's grain packs the ticks closer, as a real pen does.
@@ -110,7 +114,7 @@ export function movePen(speed: number, pan: number) {
 }
 
 export const penLayer = (name: PenName) =>
-  defineLayer(`pen:${name}`, {}, { attack: 0.005, sustain: 1, release: 0.2, peak: 1 }, (rc, env) => {
+  defineLayer(`pen:${name}`, {}, { attack: 0.02, sustain: 1, release: 0.25, peak: 1 }, (rc, env) => {
     const { context, time } = rc;
     const voice: Voice = PENS[name];
     const chain = buildChain(rc, {}, env);
@@ -122,7 +126,8 @@ export const penLayer = (name: PenName) =>
       src.connect(f).connect(new GainNode(context, { gain: band.gain ?? 1 })).connect(level);
       return f.frequency;
     });
-    level.connect(side).connect(chain.input);
+    const soft = new BiquadFilterNode(context, { type: "lowpass", frequency: SOFT_HZ, Q: 0.5 });
+    level.connect(soft).connect(side).connect(chain.input);
     // Start somewhere new in the loop each time, so two strokes don't sound the same.
     src.start(time, rc.random() * SECONDS);
     hand = { context, voice, level: level.gain, side: side.pan, rate: src.playbackRate, bands };
