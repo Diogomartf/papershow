@@ -276,7 +276,7 @@ export function SelectLayer({
 
   const remove = () => {
     if (empty(picked)) return;
-    cue(["close", { emphasis: "subtle" }]);
+    cue("remove");
     const take = carried(picked);
     commit({ strokes: now.strokes.filter((s) => !take.has(s.id)), texts: now.texts.filter((t) => !picked.texts.has(t.id)) });
     setPicked(nothing());
@@ -286,7 +286,7 @@ export function SelectLayer({
   const undo = (quiet = false) => {
     const prev = past.at(-1);
     if (!prev) return;
-    if (!quiet) cue(["navigate", { emphasis: "subtle", direction: "back" }]);
+    if (!quiet) cue("back");
     setPast(past.slice(0, -1));
     setFuture([now, ...future]);
     mine.current = prev;
@@ -297,7 +297,7 @@ export function SelectLayer({
   const redo = (quiet = false) => {
     const next = future[0];
     if (!next) return;
-    if (!quiet) cue(["navigate", { emphasis: "subtle", direction: "forward" }]);
+    if (!quiet) cue("forward");
     setFuture(future.slice(1));
     setPast([...past, now]);
     mine.current = next;

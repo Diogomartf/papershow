@@ -22,7 +22,7 @@ function hear(was: State | null, now: State | null) {
   if (visiting(now.me)) return;
   const waiting = (s: State) => [...s.people.filter((p) => p.status === "knocking").map((p) => p.id), ...s.asks.map((x) => x.id)];
   const before = new Set(waiting(was));
-  if (waiting(now).some((id) => !before.has(id))) cue("attention");
+  if (waiting(now).some((id) => !before.has(id))) cue("knock");
 }
 
 function publish(s: State | null) {

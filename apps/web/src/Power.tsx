@@ -1,6 +1,6 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Sleep } from "./slides";
-import { cue } from "./sound";
+import { cue, hold } from "./sound";
 
 /** Today as 'YYYY-MM-DD', local time, for the date input's minimum. */
 const today = () => {
@@ -28,20 +28,25 @@ export function Power({ sleep, back, onChange }: { sleep: Sleep; back: number | 
   const [holding, setHolding] = useState(false);
   // Keyboard holds repeat keydown; only the first starts the hold.
   const held = useRef(false);
+  const quiet = useRef<(() => void) | null>(null);
+  useEffect(() => () => quiet.current?.(), []);
   const start = () => {
     if (held.current) return;
     held.current = true;
+    quiet.current = hold("power");
     setHolding(true);
   };
   const stop = () => {
     held.current = false;
+    quiet.current?.();
+    quiet.current = null;
     setHolding(false);
   };
 
   if (sleep.away) {
     return (
       <div className="power" data-off>
-        <button className="power-btn" onClick={() => onChange({ away: false, back: null })} aria-label="Turn the panel on">
+        <button className="power-btn" data-sound="wake" onClick={() => onChange({ away: false, back: null })} aria-label="Turn the panel on">
           <PowerIcon />
         </button>
         <div className="power-text">
@@ -60,6 +65,7 @@ export function Power({ sleep, back, onChange }: { sleep: Sleep; back: number | 
     <div className="power">
       <button
         className="power-btn"
+        data-quiet
         data-holding={holding}
         aria-label="Hold to turn the panel off"
         onPointerDown={(e) => {
@@ -80,7 +86,7 @@ export function Power({ sleep, back, onChange }: { sleep: Sleep; back: number | 
             pathLength="1"
             onAnimationEnd={() => {
               stop();
-              cue("success");
+              cue("asleep");
               onChange({ away: true });
             }}
           />

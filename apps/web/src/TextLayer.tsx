@@ -92,7 +92,7 @@ export function TextLayer({
     const onKey = (e: KeyboardEvent) => {
       if ((e.key === "Delete" || e.key === "Backspace") && !(e.target as HTMLElement).closest("input, [contenteditable]")) {
         e.preventDefault();
-        cue(["close", { emphasis: "subtle" }]);
+        cue("remove");
         remove(selected);
       }
       if (e.key === "Enter") {

@@ -56,7 +56,7 @@ export function useSortable(onDrop: (group: string, ids: string[]) => Promise<un
     p.offY = p.y - r.top;
     setLift({ group: p.group, id: p.id, ids: p.ids, width: r.width, height: r.height, landed: false });
     navigator.vibrate?.(10);
-    cue("select");
+    cue("lift");
   };
 
   useEffect(() => {
@@ -81,6 +81,7 @@ export function useSortable(onDrop: (group: string, ids: string[]) => Promise<un
       if (!l || !over || over.dataset.sortGroup !== l.group || over.dataset.sortId === l.id) return;
       const ids = l.ids.filter((x) => x !== l.id);
       ids.splice(l.ids.indexOf(over.dataset.sortId!), 0, l.id);
+      cue("detent");
       setLift({ ...l, ids });
     };
     const onUp = () => {
@@ -90,11 +91,11 @@ export function useSortable(onDrop: (group: string, ids: string[]) => Promise<un
       if (!p.live) return void (press.current = null);
       const l = liftNow.current;
       if (l && l.ids.join() !== p.ids.join()) {
-        cue(["toggle", { emphasis: "strong" }]);
+        cue("drop");
         setLift({ ...l, landed: true });
         onDrop(l.group, l.ids).finally(() => setLift(null));
       } else {
-        cue(["close", { emphasis: "subtle" }]);
+        cue(["drop", { emphasis: "subtle" }]);
         setLift(null);
       }
       // Let the click that ends a drag pass by before forgetting it, so it doesn't open the item.

@@ -18,7 +18,7 @@ import { PhotoLayer } from "./PhotoLayer";
 import { SelectLayer, type Arrangement } from "./SelectLayer";
 import { PhotoPicker } from "./PhotoPicker";
 import { shortId } from "./id";
-import { cue, DONE, type Cue } from "./sound";
+import { cue, DONE, hold, type Cue } from "./sound";
 import { inkSounds } from "./ink";
 
 // Ink mode: greys dither, colours become greys.
@@ -238,10 +238,8 @@ export default function App() {
     // await is a popup as far as Safari is concerned.
     const tab = then === "open" ? window.open("", "_blank") : null;
     setSaving(true);
-    if (then === "show") {
-      setBeam("sending");
-      cue(["loading", { emphasis: "subtle" }]);
-    }
+    if (then === "show") setBeam("sending");
+    const sent = then === "show" ? hold("sending") : null;
     try {
       let current = { ...scene, strokes: draw.current?.getStrokes() ?? scene.strokes, updatedAt: Date.now() };
       const files = await renderScene(current);
@@ -287,6 +285,7 @@ export default function App() {
       flash(reason(err, "Couldn't save. Try again"), "error");
       console.error(err);
     } finally {
+      sent?.();
       setSaving(false);
     }
   }, [scene, saving, showFor, accept, guest, partyMode, savedLooks]);
@@ -369,7 +368,7 @@ export default function App() {
       }
       // The pens' own undo and redo, out of a text field.
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z" && !(e.target as HTMLElement).closest("input, textarea, [contenteditable]"))
-        cue(["navigate", { emphasis: "subtle", direction: e.shiftKey ? "forward" : "back" }]);
+        cue(e.shiftKey ? "forward" : "back");
       // T for text, Escape back to drawing, unless you're typing somewhere.
       if ((e.target as HTMLElement).closest("input, textarea, [contenteditable]") || e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.key.toLowerCase() === "t") {
@@ -503,7 +502,7 @@ export default function App() {
           ) : (
             <button
               className="ghost"
-              data-cuelume-open={library.length && !partyMode ? true : undefined}
+              data-sound={library.length && !partyMode ? "open" : undefined}
               onClick={() => (library.length && !partyMode ? setPickerOpen(true) : photoInput.current?.click())}
               title="Put a photo on the panel, and draw on it if you like"
             >
@@ -531,7 +530,7 @@ export default function App() {
             </>
           ) : (
           <>
-          <button className="ghost" data-cuelume-open onClick={() => setGalleryOpen(true)}>Gallery</button>
+          <button className="ghost" data-sound="open" onClick={() => setGalleryOpen(true)}>Gallery</button>
           <button className="ghost" onClick={() => save("open")} disabled={saving} title="Save, then open the picture in a new tab">
             Open
           </button>

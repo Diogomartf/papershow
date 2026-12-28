@@ -539,7 +539,7 @@ export function Show() {
                 </button>
               </>
             ) : (
-              <button className="pg-big pg-go" data-cuelume-open onClick={() => setStartingParty(true)}>
+              <button className="pg-big pg-go" data-sound="open" onClick={() => setStartingParty(true)}>
                 Start a party
               </button>
             )}
@@ -755,14 +755,14 @@ export function Show() {
                           // Where it will land.
                           <div className="sort-ghost" style={{ height: lifted.height }} aria-hidden />
                         ) : (
-                          <button className="pg-tile" data-cuelume-open data-off={!e.enabled} data-on={on && onTurn?.entryId === e.id} onClick={() => setEditing(e.id)}>
+                          <button className="pg-tile" data-sound="open" data-off={!e.enabled} data-on={on && onTurn?.entryId === e.id} onClick={() => setEditing(e.id)}>
                             {tileBody(e, on && onTurn?.entryId === e.id)}
                           </button>
                         )}
                       </li>
                     ))}
                     <li>
-                      <button className="pg-tile pg-add" data-cuelume-open onClick={() => setAdding(b.id)}>
+                      <button className="pg-tile pg-add" data-sound="open" onClick={() => setAdding(b.id)}>
                         <span className="pg-thumb">
                           <span>＋</span>
                         </span>
